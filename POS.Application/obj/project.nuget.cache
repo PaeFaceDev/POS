@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "R/Dnqizzst8=",
+  "success": true,
+  "projectFilePath": "D:\\@@@Dev For Git\\POS\\POS.Application\\POS.Application.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\240154162.HAIER\\.nuget\\packages\\mediatr\\12.2.0\\mediatr.12.2.0.nupkg.sha512",
+    "C:\\Users\\240154162.HAIER\\.nuget\\packages\\mediatr.contracts\\2.0.1\\mediatr.contracts.2.0.1.nupkg.sha512",
+    "C:\\Users\\240154162.HAIER\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\8.0.0\\microsoft.extensions.dependencyinjection.abstractions.8.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}

@@ -1,0 +1,12 @@
+D:\@@@Dev For Git\POS\POS.Domain\bin\Debug\net8.0\POS.Domain.deps.json
+D:\@@@Dev For Git\POS\POS.Domain\bin\Debug\net8.0\POS.Domain.dll
+D:\@@@Dev For Git\POS\POS.Domain\bin\Debug\net8.0\POS.Domain.pdb
+D:\@@@Dev For Git\POS\POS.Domain\obj\Debug\net8.0\POS.Domain.GeneratedMSBuildEditorConfig.editorconfig
+D:\@@@Dev For Git\POS\POS.Domain\obj\Debug\net8.0\POS.Domain.AssemblyInfoInputs.cache
+D:\@@@Dev For Git\POS\POS.Domain\obj\Debug\net8.0\POS.Domain.AssemblyInfo.cs
+D:\@@@Dev For Git\POS\POS.Domain\obj\Debug\net8.0\POS.Domain.csproj.CoreCompileInputs.cache
+D:\@@@Dev For Git\POS\POS.Domain\obj\Debug\net8.0\POS.Domain.sourcelink.json
+D:\@@@Dev For Git\POS\POS.Domain\obj\Debug\net8.0\POS.Domain.dll
+D:\@@@Dev For Git\POS\POS.Domain\obj\Debug\net8.0\refint\POS.Domain.dll
+D:\@@@Dev For Git\POS\POS.Domain\obj\Debug\net8.0\POS.Domain.pdb
+D:\@@@Dev For Git\POS\POS.Domain\obj\Debug\net8.0\ref\POS.Domain.dll
