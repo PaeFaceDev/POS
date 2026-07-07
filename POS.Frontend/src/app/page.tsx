@@ -3,159 +3,214 @@
 import { useEffect, useState } from 'react';
 import { Product, Order } from '@/lib/api';
 import { productApi, orderApi } from '@/lib/api';
-import { useCartStore } from '@/store/cart-store';
-import { useProductStore } from '@/store/product-store';
-import { ProductCard } from '@/components/ProductCard';
-import { Cart } from '@/components/Cart';
-import { OrderList } from '@/components/OrderList';
-import { Search, ShoppingCart, Package, RefreshCw } from 'lucide-react';
+import { 
+  DollarSign, 
+  ShoppingCart, 
+  Package, 
+  Users, 
+  TrendingUp,
+  ArrowUpRight,
+  ArrowDownRight
+} from 'lucide-react';
 
-export default function Home() {
-  const [activeTab, setActiveTab] = useState<'products' | 'orders'>('products');
-  const [products, setProducts] = useState<Product[]>([]);
-  const [orders, setOrders] = useState<Order[]>([]);
+export default function Dashboard() {
+  const [stats, setStats] = useState({
+    totalSales: 0,
+    totalOrders: 0,
+    totalProducts: 0,
+    totalCustomers: 0,
+    salesChange: 0,
+    ordersChange: 0,
+  });
+  const [recentOrders, setRecentOrders] = useState<Order[]>([]);
+  const [lowStockProducts, setLowStockProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
-  const { searchQuery, setSearchQuery, setProducts: setStoreProducts } = useProductStore();
-  const { addItem } = useCartStore();
 
   useEffect(() => {
-    loadProducts();
-    loadOrders();
+    loadDashboardData();
   }, []);
 
-  const loadProducts = async () => {
+  const loadDashboardData = async () => {
     try {
-      const data = await productApi.getAll(1, 100);
-      setProducts(data.data);
-      setStoreProducts(data.data);
+      const [ordersData, productsData] = await Promise.all([
+        orderApi.getAll(1, 10),
+        productApi.getAll(1, 100),
+      ]);
+
+      const totalSales = ordersData.data.reduce((sum, order) => sum + order.totalAmount, 0);
+      const lowStock = productsData.data.filter(p => p.stockQuantity <= p.lowStockThreshold);
+
+      setStats({
+        totalSales,
+        totalOrders: ordersData.totalCount,
+        totalProducts: productsData.totalCount,
+        totalCustomers: 0, // Will be implemented when customer API is ready
+        salesChange: 12.5, // Mock data
+        ordersChange: 8.2, // Mock data
+      });
+      setRecentOrders(ordersData.data);
+      setLowStockProducts(lowStock);
     } catch (error) {
-      console.error('Failed to load products:', error);
+      console.error('Failed to load dashboard data:', error);
     } finally {
       setLoading(false);
     }
   };
 
-  const loadOrders = async () => {
-    try {
-      const data = await orderApi.getAll(1, 50);
-      setOrders(data.data);
-    } catch (error) {
-      console.error('Failed to load orders:', error);
-    }
-  };
-
-  const handleAddToCart = (product: Product) => {
-    addItem({
-      productId: product.id,
-      productName: product.name,
-      sku: product.sku,
-      price: product.price.amount,
-    });
-  };
-
-  const filteredProducts = products.filter(
-    (product) =>
-      product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      product.sku.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  if (loading) {
+    return <div className="flex items-center justify-center h-64">Loading dashboard...</div>;
+  }
 
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
-      <header className="bg-white dark:bg-gray-800 shadow-md">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold text-gray-800 dark:text-white">POS System</h1>
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => setActiveTab('products')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
-                  activeTab === 'products'
-                    ? 'bg-blue-500 text-white'
-                    : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300'
-                }`}
-              >
-                <Package className="w-5 h-5" />
-                Products
-              </button>
-              <button
-                onClick={() => setActiveTab('orders')}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
-                  activeTab === 'orders'
-                    ? 'bg-blue-500 text-white'
-                    : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300'
-                }`}
-              >
-                <ShoppingCart className="w-5 h-5" />
-                Orders
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold text-gray-800 dark:text-white">Dashboard</h1>
+        <p className="text-gray-600 dark:text-gray-400 mt-1">Overview of your POS system</p>
+      </div>
 
-      <main className="container mx-auto px-4 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2">
-            {activeTab === 'products' ? (
-              <>
-                <div className="mb-4 flex items-center gap-2">
-                  <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                    <input
-                      type="text"
-                      placeholder="Search products..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-800 dark:text-white"
-                    />
-                  </div>
-                  <button
-                    onClick={loadProducts}
-                    className="p-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
-                    title="Refresh"
-                  >
-                    <RefreshCw className="w-5 h-5" />
-                  </button>
-                </div>
-                {loading ? (
-                  <div className="text-center py-8">Loading...</div>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                    {filteredProducts.map((product) => (
-                      <ProductCard
-                        key={product.id}
-                        product={product}
-                        onAddToCart={handleAddToCart}
-                      />
-                    ))}
-                  </div>
-                )}
-              </>
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <StatCard
+          title="Total Sales"
+          value={`฿${stats.totalSales.toFixed(2)}`}
+          icon={DollarSign}
+          change={stats.salesChange}
+          positive={stats.salesChange >= 0}
+        />
+        <StatCard
+          title="Total Orders"
+          value={stats.totalOrders.toString()}
+          icon={ShoppingCart}
+          change={stats.ordersChange}
+          positive={stats.ordersChange >= 0}
+        />
+        <StatCard
+          title="Total Products"
+          value={stats.totalProducts.toString()}
+          icon={Package}
+        />
+        <StatCard
+          title="Total Customers"
+          value={stats.totalCustomers.toString()}
+          icon={Users}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Recent Orders */}
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+          <h2 className="text-xl font-bold mb-4 text-gray-800 dark:text-white">Recent Orders</h2>
+          <div className="space-y-3">
+            {recentOrders.length === 0 ? (
+              <p className="text-gray-500 dark:text-gray-400 text-center py-4">No recent orders</p>
             ) : (
-              <div className="mb-4 flex items-center gap-2">
-                <button
-                  onClick={loadOrders}
-                  className="p-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
-                  title="Refresh"
+              recentOrders.map((order) => (
+                <div
+                  key={order.id}
+                  className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"
                 >
-                  <RefreshCw className="w-5 h-5" />
-                </button>
-              </div>
+                  <div>
+                    <p className="font-medium text-gray-800 dark:text-white">{order.orderNumber}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      {new Date(order.orderDate).toLocaleString()}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold text-gray-800 dark:text-white">
+                      ฿{order.totalAmount.toFixed(2)}
+                    </p>
+                    <span
+                      className={`text-xs px-2 py-1 rounded-full ${
+                        order.status === 'Completed'
+                          ? 'bg-green-100 text-green-800'
+                          : order.status === 'Pending'
+                          ? 'bg-yellow-100 text-yellow-800'
+                          : 'bg-gray-100 text-gray-800'
+                      }`}
+                    >
+                      {order.status}
+                    </span>
+                  </div>
+                </div>
+              ))
             )}
-
-            {activeTab === 'orders' && (
-              <OrderList orders={orders} className="space-y-3" />
-            )}
-          </div>
-
-          <div className="lg:col-span-1">
-            <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-4 sticky top-4">
-              <h2 className="text-xl font-bold mb-4 text-gray-800 dark:text-white">Shopping Cart</h2>
-              <Cart />
-            </div>
           </div>
         </div>
-      </main>
+
+        {/* Low Stock Alerts */}
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+          <h2 className="text-xl font-bold mb-4 text-gray-800 dark:text-white flex items-center gap-2">
+            <TrendingUp className="w-5 h-5 text-red-500" />
+            Low Stock Alerts
+          </h2>
+          <div className="space-y-3">
+            {lowStockProducts.length === 0 ? (
+              <p className="text-gray-500 dark:text-gray-400 text-center py-4">No low stock products</p>
+            ) : (
+              lowStockProducts.map((product) => (
+                <div
+                  key={product.id}
+                  className="flex items-center justify-between p-3 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800"
+                >
+                  <div>
+                    <p className="font-medium text-gray-800 dark:text-white">{product.name}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">SKU: {product.sku}</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold text-red-600 dark:text-red-400">
+                      {product.stockQuantity} left
+                    </p>
+                    <p className="text-xs text-gray-600 dark:text-gray-400">
+                      Threshold: {product.lowStockThreshold}
+                    </p>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StatCard({ 
+  title, 
+  value, 
+  icon: Icon, 
+  change, 
+  positive 
+}: { 
+  title: string; 
+  value: string; 
+  icon: any; 
+  change?: number; 
+  positive?: boolean;
+}) {
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-sm text-gray-600 dark:text-gray-400">{title}</p>
+          <p className="text-2xl font-bold text-gray-800 dark:text-white mt-1">{value}</p>
+        </div>
+        <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
+          <Icon className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+        </div>
+      </div>
+      {change !== undefined && (
+        <div className="flex items-center gap-1 mt-3">
+          {positive ? (
+            <ArrowUpRight className="w-4 h-4 text-green-500" />
+          ) : (
+            <ArrowDownRight className="w-4 h-4 text-red-500" />
+          )}
+          <span className={`text-sm ${positive ? 'text-green-500' : 'text-red-500'}`}>
+            {change.toFixed(1)}%
+          </span>
+          <span className="text-sm text-gray-600 dark:text-gray-400">from last month</span>
+        </div>
+      )}
     </div>
   );
 }

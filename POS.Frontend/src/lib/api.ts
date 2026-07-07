@@ -18,7 +18,13 @@ export interface Product {
     amount: number;
     currency: string;
   };
-  stock: number;
+  stockQuantity: number;
+  barcode?: string;
+  imageUrl?: string;
+  lowStockThreshold: number;
+  isActive: boolean;
+  categoryId?: string;
+  categoryName?: string;
   createdAt: string;
   updatedAt: string | null;
 }
@@ -34,13 +40,39 @@ export interface OrderItem {
 export interface Order {
   id: string;
   orderNumber: string;
-  customerName: string;
   orderDate: string;
-  totalAmount: number;
   status: string;
+  subtotal: number;
+  taxAmount: number;
+  discountAmount: number;
+  totalAmount: number;
+  currency: string;
+  taxRate: number;
+  customerId?: string;
+  customerName?: string;
+  employeeId?: string;
+  employeeName?: string;
+  shiftId?: string;
+  promotionId?: string;
+  promotionName?: string;
+  notes?: string;
   orderItems: OrderItem[];
+  payments: Payment[];
   createdAt: string;
   updatedAt: string | null;
+}
+
+export interface Payment {
+  id: string;
+  orderId: string;
+  method: string;
+  amount: number;
+  change: number;
+  referenceNumber?: string;
+  cardLast4Digits?: string;
+  approvalCode?: string;
+  status: string;
+  createdAt: string;
 }
 
 export interface PaginatedResponse<T> {

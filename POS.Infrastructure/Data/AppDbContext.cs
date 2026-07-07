@@ -53,7 +53,7 @@ public class AppDbContext : DbContext
                 .HasForeignKey(e => e.CustomerId)
                 .OnDelete(DeleteBehavior.SetNull);
             entity.HasOne(e => e.Employee)
-                .WithMany(ee => ee.Shifts)
+                .WithMany(ee => ee.Orders)
                 .HasForeignKey(e => e.EmployeeId)
                 .OnDelete(DeleteBehavior.SetNull);
             entity.HasOne(e => e.Shift)
